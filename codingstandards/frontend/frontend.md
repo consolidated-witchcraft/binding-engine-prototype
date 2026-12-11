@@ -1,22 +1,18 @@
-## Front-End Code
-- This application is primarily server-side rendered using twig, with enhancements provided using Web Components.
-- You MUST use Sass instead of CSS.
-- You MUST NOT require external CSS or JS Libraries without asking.
-- You MUST NOT use React, Vue or other such Front-end Frameworks.
-- You MUST write TypeScript, not JavaScript
-- You MUST write custom elements as Web Components
-  - You do not need to include a shim; one is already present in the root TypeScript build of this application.
-- You MUST ensure all frontend styles are responsive and will work well on:
-    - Mobile Phones in Portrait orientation
-    - Mobile Phones in Landscape orientation
-    - Tablets in Portrait orientation
-    - Tables in Landscape Orientation
-    - Desktop browsers in Landscape orientation
-    - Desktop browsers in Landscape orientation with high DPI (4k+)
-    - Widescreen Desktop browsers in Landscape orientation.
-- Any frontend code generated MUST work in these browsers:
-  - The latest mainline version of Chrome
-  - The latest mainline version of Firefox
-  - The latest mainline version of Edge
-- You MUST NOT use CSS rules, JavaScript APIs or any other browser features that are not supported across all the three target browsers.
-- You SHOULD use async and defer to load scripts when appropriate.
+# Frontend Standards
+
+- Render the wiki and forms server-side with Twig. Start with a labelled
+  Markdown textarea, a server-rendered preview, and actionable diagnostics.
+  Keep core reading, editing, publishing, and review usable without JavaScript.
+- Write styles in Sass and compile them to local stylesheets. When the project
+  needs client-side behavior, use TypeScript and native Web Components for
+  reusable enhancements. Keep the build commands and configuration in this
+  repository once assets are introduced.
+- Discuss external frontend libraries before adding them. Keep scripts and
+  styles local and compatible with the application's Content Security Policy.
+- Test responsive layouts and keyboard operation in current Chrome, Edge,
+  Firefox, and Safari. Use progressive enhancement where capabilities differ.
+- Render saved articles and previews with the same safe Markdown rules.
+  Include diagnostic text and identify the affected field or source passage.
+- Evidence links MUST address the exact revision. BindingEngine source spans
+  use byte offsets. Convert those offsets to UTF-16 code units before applying
+  them to DOM text selections. Cover non-ASCII text in editor tests.

@@ -1,54 +1,49 @@
-## Architectural standards
+# Architecture
 
-### Code Organisation
-* You MUST follow Domain-Driven Design Principles
-* Keep controllers thin, use service classes.
-* All new services MUST be injected.
-* All new services MUST be created in 'services' directory
+## Application boundary
 
-### Service Layer
-* Each service SHOULD be responsible for a single domain area.
-* Both top-level and subservice names follow this pattern: '{service name}Service', e.g PuzzleService for Puzzles and OrderService for orders.
-* Top-Level Services MUST be created in the service directory with the naming pattern src/Services/{service name}/Service/{service name}.php
-        * Services that are a dependency of other services are subservices, and are created in the service directory with the following naming pattern: src/Services/{service name}/Service/{subservice name}.php
-    * The name of Folder the top-level service is in must be capitalized, and obey PSR-4 naming conventions.
-    * Each service MUST have an interface.
-    * Each interface MUST be created in the service directory with the naming pattern src/Services/{service name}/Service/Interfaces/{service name}Interface.php for top-level services and ./src/Services/{service name}/Service/Interfaces/{subservice name}Interface.php for subservices
-    * Services MUST have a concrete implementation.
-    * Services MUST only contain business logic that cannot be implemented in the domain objects themselves.
-    * Services MUST be the only part of the system that are allowed to directly interact with repositories.
-    * Any repository a service requires MUST be injected into the service.
-    * Any calls to a service's public methods MUST obey the law of Demeter.
-    * Services MUST be injected into controllers via interface.
+The Symfony application owns the wiki's storage, editorial workflows, access
+control and presentation. It uses BindingEngine's public APIs to extract and
+validate assertions, create projections, detect conflicts, and construct
+portable datasets. Keep BindingEngine configuration in the application and
+avoid reproducing its extraction or conflict algorithms.
 
-### Domain Layer
-* Domain objects should be created in the should be created in the service directory with the naming pattern src/Services/{service name}/Domain/{domain object name}.php
-* Domain objects MUST be mutable
-* Value objects MUST NOT be mutable
-* All domain objects MUST be unit tested.
-* All properties of domain objects MUST be protected or private, and MUST be declared in the constructor via constructor uplift.
-* It must NOT be possible to create a domain object in an invalid state. If we need to gather partial information in order to build a full object, we should use a DTO, validate it, then use its data to build a complete object.
-* Domain behavior SHOULD be encapsulated in domain objects.
-* Domain objects MUST not allow their data to be put into an invalid state.
-* Domain objects MAY be extended by other domain objects.
-* Domain objects MUST object SOLID principles.
-* Domain objects MAY be doctrine objects.
-* Domain objects MAY be read-only
-* Domain objects MUST NOT be final.
+## Application layer
 
-### Infrastructure Layer
-* The infrastructure layer MUST be the only layer that should be aware of the underlying database.
-* The infrastructure layer MUST be responsible for handling database transactions and ensuring data consistency.
-* Services MUST be the only part of the system that are allowed to directly interact with repositories.
-* Repositories MUST be injected into services via interface.
-* Repositories MUST be created in the service directory with the naming pattern src/Services/{service name}/Infrastructure/{repository name}.php
+- Controllers MUST handle routing, validated input, authorization, and
+  responses. Delegate publishing, resolution, and propagation to application
+  services.
+- Use input DTOs for mutations. Present data to Twig or external consumers
+  through explicit view models or output DTOs.
+- Symfony MUST inject service dependencies. Use interfaces for persistence,
+  other external dependencies, and contracts that cross package boundaries.
+  Concrete application services MAY be injected directly.
 
-### Application Layer
-* The application layer MUST be the only layer that should be aware of the user interface.
-* The application layer MUST be responsible for handling user input and output.
-* The application layer SHOULD be responsible for handling user errors.
-* Controllers SHOULD be the only part of the system that are allowed to directly interact with services.
-* Controllers MUST have services injected into them via interface.
-* When building data to be turned into a new domain object, controllers MUST use DTOs.
-* Controllers are considered part of the application layer.
-* API endpoints are considered part of the application layer.
+## Domain and application services
+
+- Keep content identity, revision identity, claim occurrence identity,
+  semantic slot identity, and editorial decision identity distinct.
+- Published revisions, addresses of reviewed evidence, and recorded decisions
+  MUST be immutable. Store subsequent corrections, decisions, or workflow
+  transitions as new records. The current published-revision pointer and
+  derived read models MAY change.
+- Enforce invariants where the data and behavior are owned. A draft can retain
+  invalid markup with diagnostics. Published derived state MUST come from
+  validated revisions.
+- Resolution policies SHOULD accept explicit inputs and return a decision or
+  transition with a reason. Keep policy logic free of HTTP, Twig, and database
+  access so it can be tested and reused.
+- Compare changes in candidate values separately from changes in the current
+  evidence locations. A source span can move without reopening a decision.
+  If an edit changes the set of distinct values under review, record why the
+  affected decision needs review. A later edit MUST NOT silently reactivate it.
+
+## Infrastructure
+
+- Repositories and persistence adapters own database queries and transaction
+  mechanics. Application services coordinate use cases through those adapters.
+- Updating the published revision, active claims, affected review state, and
+  derived article data MUST have a consistent commit boundary.
+- Use synchronous propagation for the prototype. One edit can affect multiple
+  articles through a shared entity such as an edition. Readers should see a
+  consistent published result after the edit commits.

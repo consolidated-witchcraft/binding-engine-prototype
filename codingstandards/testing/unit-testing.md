@@ -1,13 +1,13 @@
-## Unit Testing Standards
-* All code MUST be covered by unit tests, save for code in the `vendor` directory, exceptions, commands, and Application layer code.
-* Unit test MUST be written using Pest
-* Unit tests MUST follow the arrange-act-assert pattern.
-* Each unit test MUST:
-  * Be Current: it must reflect the current state of the system under test.
-  * Be Atomic; each test method should test at most a single setter:getter pair.
-  * Be Pessimistic - As well as testing the happy path, it should verify what happens when incorrect data is provided. It is not necessary to test language-level exceptions such as type exceptions.
-  * Be Readable: it must be easy for a human to understand, both the purpose of the test and its logic.
-  * Be Idempotent: No unit test should rely on another test passing in order to pass itself.
+# Unit Testing Standards
 
-## Running the test suite
-To run the test suite, execute the tests within the container.
+- Use Pest and follow arrange, act, assert. Each test should verify one
+  behavior using fresh inputs. Several assertions MAY describe one outcome.
+- Test invariants, boundaries, and expected rejection paths. Prefer observable
+  behavior over trivial accessor checks. Use application and integration tests
+  for behavior that depends on Symfony, persistence, or BindingEngine.
+- Cover resolution policy with distinct candidate sets, repeated evidence for
+  the same value, a changed or withdrawn value, and a restored old revision.
+  Verify that moving a source span can refresh evidence without reopening a
+  decision, and that restored evidence does not silently reactivate it.
+- Run the smallest relevant tests first, then broader tests as described in
+  `AGENTS.md`.

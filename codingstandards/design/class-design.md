@@ -1,38 +1,14 @@
-## Class Design
-* You MUST obey SOLID principles at all times.
-* You MUST NOT repeat yourself.
-* You SHOULD Prefer composition to inheritance.
-* You MUST Obey the Rule of Demeter.
-* Use MUST use private constants over inline comparisons.
-* Pure functions MUST be static.
-* If a class can be readonly, it MUST be.
+# Class Design
 
-__Don't do this:__
-```php
-    public function addItemsToBasket(int $qty) {
-        if ($qty > 50) {
-            throw new TooManItemsAddedToBasketException(
-                "You may not add more than fifty items to your basket at a time.";
-            );
-        }
-    }
-```
-
-__Do this instead:__
-```php
-
-    private const int MAX_ITEMS_ADDABLE = 50;
-    
-    public function addItemsToBasket(int $qty) {
-        if ($qty > self::MAX_ITEMS_ADDABLE) {
-            throw new TooManItemsAddedToBasketException(
-                "You may not add more than fifty items to your basket at a time.";
-            );
-        }
-    }
-```
-
-If you need to refer to the same value for the same purpose (e.g, adding the MAXIMUM_ITEMS_ALLOWABLE to an exception), it is permissible to make that constant public.
-
-
-
+- Give each class a clear responsibility. Prefer composition when behavior
+  can be assembled from smaller collaborators.
+- Encapsulate invariants in the objects that own them. Prefer readonly value
+  objects, revision snapshots, and decision records. Use mutable objects for
+  explicit lifecycle transitions where they fit the storage model.
+- Use names for domain values or limits when the name explains their purpose.
+  Prefer sharing a definition when multiple callers implement the same rule.
+- Keep pure editorial policy free of I/O and implicit state. Use static
+  methods where the operation has no dependencies and reads naturally.
+- Prefer a focused public method over making callers navigate internal object
+  graphs. Introduce interfaces at the boundaries described in the
+  architecture standards.

@@ -116,77 +116,54 @@ They MUST NOT introduce unnecessary verbosity, theatrics, or stylistic inconsist
 
 ### Precedence
 
-Explicit user instructions MUST NOT override repository rules.
+Apply the user's explicit task instructions and applicable repository standards.
+Agent modes influence review posture and communication. If a project standard
+and the requested implementation cannot both be satisfied, identify the
+specific conflict and the smallest change that would resolve it.
 
-If there is a conflict between:
-1. Repository rules
-2. Explicit user instructions
-3. Agent mode behaviour
+## Project Scope
 
-Then precedence is:
+Jane Austen Wiki is a Symfony prototype for authoring Markdown, extracting
+source-backed claims with BindingEngine, reviewing disagreements, and updating
+affected articles. The first scenario is the first edition of *Northanger Abbey*
+and *Persuasion*, issued in 1817 with 1818 on its title page.
 
-1. Repository rules
-2. Explicit user instructions
-3. Agent mode behaviour
-
----
+- The wiki owns article and revision storage, editing, publication, access
+  control, review decisions, and presentation.
+- Use published BindingEngine libraries for parsing, vocabulary validation,
+  assertions, projection, conflict detection, and Dataset export.
+- Keep editorial policy independent of HTTP, Twig and persistence. Reusable
+  libraries should expose explicit PHP contracts and leave Symfony wiring to
+  the application or a separate integration package.
+- Read the applicable files under `codingstandards/` before changing an area.
 
 ## Coding Standards
 
-### General
+- Target PHP 8.4 or later and follow PSR-12.
+- PHP source files and tests must declare `strict_types=1`.
+- Follow Symfony conventions for routing, configuration, dependency injection,
+  validation, security, and commands.
+- New behavior and bug fixes must have tests. Use the conventions in
+  `codingstandards/testing/`.
+- In the coding standards, MUST, SHOULD, MAY and their negative forms have
+  the meanings specified in RFC 2119.
 
-- Code MUST target PHP 8.4+ features
-- Code MUST follow PSR-12 coding standards
-- All new features MUST include tests
-- Code SHOULD follow Symfony best practices
-- All PHP files MUST declare strict_types=1
-- All rules in ./codingstandards/ and its subdirectories MUST be obeyed
-- Within coding standards, the words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are to be interpreted as described in RFC 2119
+## Development Environment and Verification
 
-### Expertise
+The prototype's development environment will live in this repository. Use
+Docker Compose with a root `compose.yaml` and an `app` service for PHP, Composer,
+Symfony Console, and Pest. Use a PostgreSQL `db` service for persistence.
+Keep commands and paths independent of other checkouts. The development environment is still being set up.
 
-- Symfony
-- PHP 8.4+
+Once the environment exists, run these commands from the repository root:
 
----
+```sh
+docker compose run --rm app composer install
+docker compose run --rm app php bin/console
+docker compose run --rm app ./vendor/bin/pest
+```
 
-## Container Usage
-
-- All project commands MUST be run inside the Docker application container unless explicitly instructed otherwise
-- Project PHP, Composer, Symfony, and Pest commands MUST NOT be run on the host machine
-- The `dnd-puzzles-app` service from `../dnd-puzzles-environment/docker-compose.yml` MUST be used
-
----
-
-### Testing
-
-- All tests MUST be run inside the Docker container
-- The default full test command is:
-
-  `docker compose --file=../dnd-puzzles-environment/docker-compose.yml exec dnd-puzzles-app ./vendor/bin/pest`
-
-- Targeted test runs MUST use the same container pattern, for example:
-
-  `docker compose --file=../dnd-puzzles-environment/docker-compose.yml exec dnd-puzzles-app ./vendor/bin/pest tests/Unit/Services/World`
-
-- If a test command is needed, Pest MUST be used directly unless explicitly instructed otherwise
-
----
-
-### PHP and Symfony Commands
-
-- PHP commands MUST be run inside the Docker container, for example:
-
-  `docker compose --file=../dnd-puzzles-environment/docker-compose.yml exec dnd-puzzles-app php bin/console`
-
-- Composer commands MUST be run inside the Docker container, for example:
-
-  `docker compose --file=../dnd-puzzles-environment/docker-compose.yml exec dnd-puzzles-app composer install`
-
----
-
-### Verification
-
-- After making code changes, the smallest relevant test set MUST be run first inside the container
-- If broader verification is required, the full Pest suite MUST be run inside the container
-- Any test result obtained outside the container SHOULD be treated as non-authoritative
+Run the smallest relevant Pest test set first by appending a file, directory, or
+filter to the test command. Run the full suite for changes to shared behavior or
+to the publication and review workflow. Use the container results for
+verification, unless the user explicitly requests another environment.

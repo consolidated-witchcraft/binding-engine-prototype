@@ -3,15 +3,23 @@
 - All external input MUST be treated as untrusted until proven otherwise.
 - Validation MUST occur at system boundaries
 - Validation MUST be explicit and deterministic
-- DTOs or value objects MUST be used for all inbound data.
-- Validation of DTOs and Value Object MUST use Symfony validators
-- Invalid input MUST be rejected immediately.
+- Use input DTOs and Symfony Validator for submitted commands. Validate route
+  identifiers and authorization before reading or changing protected content.
+- Reject invalid request envelopes. A valid draft-save request MAY contain
+  Markdown that fails parsing or vocabulary validation. Save it with diagnostics
+  and keep the existing published revision active. Publishing MUST require
+  successful validation.
 
 ## Output Encoding & XSS Prevention
 - Output MUST be escaped by default
 - Use framework-native escaping (e.g. Twig autoescape) MUST be used where appropriate.
 - Output MUST be encoded based on context (HTML, JS, URL)
 - Unescaped data MUST NOT be injected into scripts or markup.
+- Disable raw HTML and unsafe link schemes in authored Markdown. Use the same
+  safe renderer for preview and published articles. Escape raw evidence excerpts
+  as text and generate any highlighting markup in the application.
+- Treat links in source notes as references. The prototype MUST NOT fetch
+  arbitrary URLs supplied by editors.
 
 ## Authentication & Authorization
 - Authentication MUST precede authorization
@@ -20,7 +28,7 @@
 
 ## Database Security
 - Queries MUST be parameterized
-- ORM bindings MUST be used.
+- Use Doctrine parameter binding for application queries.
 - String concatenation MUST NOT be used for SQL Queries.
 - When not working with complete entities, DTOs MUST be used to avoid exposing irrelevant information.
 
@@ -39,7 +47,7 @@
 - All state-changing operations MUST be protected by CSRF checks.
 - GET MUST NOT be used to change state.
 
-## File Upload & Handling
+## File Upload & Handling, if introduced
 - File input MUST be treated as hostile
 - Both MIME type AND extension MUST be validated
 - Filesize limits MUST be enforced.
@@ -62,9 +70,9 @@
 
 ## Transport Security
 - All sensitive or authenticated traffic MUST be served exclusively over HTTPS.
-- HTTP requests MUST be redirected to HTTPS.
+- Redirect HTTP requests to HTTPS in deployed environments.
 - TLS certificates MUST be valid and correctly configured.
-- Cookies used for authenticated sessions MUST use the `Secure` attribute.
+- Cookies used for authenticated sessions MUST use the `Secure` attribute over HTTPS.
 - Strict-Transport-Security MUST be enabled in production.
 
 ## Session Security
@@ -95,7 +103,7 @@
 - Outbound requests SHOULD use allowlists or equivalent controls where the destination set is known.
 - Server-side requests based on user-supplied URLs MUST be treated as untrusted and reviewed for SSRF risk.
 
-## File Storage Location & Uploaded Files
+## File Storage Location & Uploaded Files, if introduced
 - Uploaded files MUST NOT be stored in executable paths.
 - Uploaded files SHOULD be stored outside the web root where possible.
 - Public access to uploaded files MUST be explicit, minimal, and controlled.
@@ -107,7 +115,7 @@
 ## Enforcement Protocol
 When reviewing or generating code, agents MUST:
 
-1. Identify ALL security violations explicitly
+1. Identify security violations found in the reviewed scope
 2. Classify severity:
    - Critical
    - High
@@ -116,8 +124,8 @@ When reviewing or generating code, agents MUST:
 3. Provide a compliant alternative
 4. Prefer the most secure viable implementation
 
-### Automatic Refusal Conditions
-Agents MUST refuse or flag code that includes:
+### Findings That Must Be Flagged
+Flag and correct any of the following found in scope:
 - Hardcoded secrets
 - Raw SQL string concatenation
 - Missing authorization checks
@@ -137,7 +145,7 @@ Agents MUST refuse or flag code that includes:
 - Content-Security-Policy
 - X-Frame-Options
 - X-Content-Type-Options
-- Strict-Transport-Security
+- Strict-Transport-Security in production over HTTPS
 
 ### Violations
 - Direct entity serialization in responses

@@ -1,11 +1,12 @@
-## Miscellaneous Standards
-* All files must end with a newline.
-* All slugs must be unique, lowercase and contain only numbers, letters, hyphens and underscores
-* All slugs must be 100 characters or fewer.
-* All slugs must not contain consecutive hyphens or underscores.
-* All slugs must not start or end with a hyphen or underscore.
-* All interfaces' names must end with the word 'Interface'
-* All Abstract classes' names must begin with the word 'Abstract'
-* All Enums' names must end with the word 'Enum'
-* Always used named arguments when calling class methods.
-* Named argument usage must always be in matching order.
+# Miscellaneous Standards
+
+- End text files with a newline.
+- Article slugs MUST be unique, lowercase, at most 100 characters long, and
+  use ASCII letters, digits, hyphens or underscores. Separators cannot be
+  consecutive or appear at either end. Treat the slug as a route identifier.
+  Use an application identifier for relationships that must survive renaming.
+- Use named arguments when the argument name makes a call clearer. For
+  external dependencies, use them where parameter names are part of the
+  supported contract.
+- Use consistent names for interfaces and enums within each package. Follow
+  existing BindingEngine names when calling its APIs.
