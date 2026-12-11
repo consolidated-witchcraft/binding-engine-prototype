@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Jane Austen Wiki{% endblock %}</title>
+    <link rel="stylesheet" href="/wiki.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+    <nav aria-label="Main navigation">
+        <a class="brand" href="{{ path('wiki_home') }}">Jane Austen Wiki</a>
+        <div class="nav-actions">
+            <a href="{{ path('wiki_conflicts') }}"{% if app.request.attributes.get('_route') == 'wiki_conflicts' %} aria-current="page"{% endif %}>Conflicts</a>
+            {% if is_granted('wiki.review') %}<a href="{{ path('wiki_review') }}">Edition review</a>{% endif %}
+            {% if app.user %}
+                <form method="post" action="{{ path('wiki_logout') }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                    <button class="text-button">Sign out</button>
+                </form>
+            {% else %}
+                <a href="{{ path('wiki_login') }}">Sign in</a>
+            {% endif %}
+        </div>
+    </nav>
+</header>
+<main id="main">
+    {% block content %}{% endblock %}
+</main>
+</body>
+</html>

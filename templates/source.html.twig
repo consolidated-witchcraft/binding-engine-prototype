@@ -1,0 +1,7 @@
+{% extends 'base.html.twig' %}
+{% block title %}Revision {{ revision.id }} · Jane Austen Wiki{% endblock %}
+{% block content %}
+    <h1>Source revision {{ revision.id }}</h1>
+    <p><a href="{{ path('wiki_article', {slug: slug}) }}">Back to article</a></p>
+    <pre aria-label="Markdown source">{{ before }}{% if marked %}<mark>{{ marked }}</mark>{% endif %}{{ after }}</pre>
+{% endblock %}

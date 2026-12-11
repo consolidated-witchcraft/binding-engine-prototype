@@ -1,0 +1,41 @@
+services:
+  app:
+    build: .
+    working_dir: /app
+    volumes:
+      - .:/app
+    environment:
+      APP_ENV: dev
+      APP_SECRET: ${APP_SECRET:?Set APP_SECRET in .env}
+      DATABASE_URL: postgresql://wiki:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/wiki
+      TEST_DATABASE_URL: postgresql://wiki:${POSTGRES_PASSWORD}@db:5432/wiki_test
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-5.4-mini}
+      WIKI_EDITOR_HASH: ${WIKI_EDITOR_HASH:?Set WIKI_EDITOR_HASH in .env}
+    ports:
+      - "127.0.0.1:${WIKI_PORT:-8080}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    command: php -S 0.0.0.0:8000 -t public public/index.php
+  assets:
+    image: node:22-bookworm-slim
+    profiles: [tooling]
+    working_dir: /app
+    volumes:
+      - .:/app
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: wiki
+      POSTGRES_USER: wiki
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - wiki-database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wiki -d wiki"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+volumes:
+  wiki-database:

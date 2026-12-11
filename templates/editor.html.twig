@@ -1,0 +1,84 @@
+<wiki-editor data-create-url="{{ path('wiki_create_node') }}" data-create-token="{{ csrf_token('wiki-create-node') }}"
+             data-vocabulary="{{ vocabulary|json_encode|e('html_attr') }}">
+    <div class="editor-toolbar" data-enhancement hidden role="group" aria-label="Editor tools">
+        <button type="button" data-view="visual" aria-pressed="true">Visual</button>
+        <button type="button" data-view="markdown" aria-pressed="false">Markdown</button>
+        <button type="button" data-visual-tool data-format="bold" aria-label="Bold">Bold</button>
+        <button type="button" data-visual-tool data-format="italic" aria-label="Italic">Italic</button>
+        <button type="button" data-visual-tool data-format="heading">Toggle heading</button>
+        <button type="button" data-visual-tool data-open-binder>Bind text</button>
+    </div>
+    <div data-visual hidden>
+        <p id="editor-help">Select text and choose Bind text. Click a binding to inspect or change it.</p>
+        <div class="visual-editor" data-surface contenteditable="true" role="textbox" aria-label="Visual Markdown editor"
+             aria-describedby="editor-help" aria-multiline="true" tabindex="0"></div>
+    </div>
+    <div data-source>
+        <label for="markdown">Markdown</label>
+        <textarea id="markdown" name="markdown" rows="11" maxlength="50000" required>{{ markdown }}</textarea>
+    </div>
+
+    <dialog class="binding-dialog" data-binder aria-labelledby="binding-heading">
+        <h2 id="binding-heading">Bind text</h2>
+        <p class="editor-vocab">Vocabulary {{ vocabulary.identifier }} · {{ vocabulary.version }}</p>
+        <label for="binding-label">Displayed text</label>
+        <input id="binding-label" data-label maxlength="120">
+        <label for="binding-kind">Binding kind</label>
+        <select id="binding-kind" data-kind>
+            <option value="mention">Node mention</option>
+            {% if vocabulary.relationshipTypes %}<option value="relationship">Relationship</option>{% endif %}
+        </select>
+        <div data-relationship hidden>
+            <label for="binding-subject">Subject</label>
+            <select id="binding-subject" data-subject>
+                {% for node in nodes %}
+                    <option value="{{ node.slug }}" {{ node.slug == slug ? 'selected' }}>{{ node.title }} ({{ node.type }})</option>
+                {% endfor %}
+            </select>
+            <label for="binding-predicate">Relationship</label>
+            <select id="binding-predicate" data-predicate>
+                {% for predicate in vocabulary.relationshipTypes %}
+                    <option value="{{ predicate }}">{{ predicate|replace({'_': ' '})|capitalize }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div data-target-node>
+            <label for="binding-target">Node</label>
+            <select id="binding-target" data-target>
+                <option value="">Choose a node</option>
+                {% for node in nodes %}
+                    <option value="{{ node.slug }}" data-node-type="{{ node.type }}" data-title="{{ node.title }}">
+                        {{ node.title }} ({{ node.type }}{% if node.draft %}, draft{% endif %})
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div data-target-year hidden>
+            <label for="binding-year">Year</label>
+            <input id="binding-year" data-year inputmode="numeric" maxlength="4" placeholder="1817">
+        </div>
+
+        <details class="create-node" data-create-panel>
+            <summary>Create a node</summary>
+            <p>The new article starts as a draft. You can bind to it here and publish it separately.</p>
+            <label for="new-node-title">Title</label>
+            <input id="new-node-title" data-node-title maxlength="120">
+            <label for="new-node-slug">Identifier</label>
+            <input id="new-node-slug" data-node-slug maxlength="64" autocomplete="off">
+            <label for="new-node-type">Node type</label>
+            <select id="new-node-type" data-node-kind>
+                {% for type, label in vocabulary.nodeTypes %}
+                    <option value="{{ type }}">{{ label }}</option>
+                {% endfor %}
+            </select>
+            <div class="form-actions"><button type="button" data-create-node>Create draft node</button></div>
+            <p data-node-result role="status"></p>
+        </details>
+        <p class="editor-message" data-binding-error role="alert"></p>
+        <div class="form-actions">
+            <button type="button" class="primary" data-insert-binding>Insert binding</button>
+            <button type="button" data-remove-binding hidden>Remove binding</button>
+            <button type="button" data-cancel-binding>Cancel</button>
+        </div>
+    </dialog>
+</wiki-editor>

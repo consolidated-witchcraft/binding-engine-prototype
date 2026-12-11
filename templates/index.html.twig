@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+{% block content %}
+    <h1>Jane Austen Wiki</h1>
+    <p class="intro">Explore the people, places, and publication history behind Jane Austen’s novels.</p>
+    <h2>Articles</h2>
+    <ul class="article-list">
+        {% for article in articles %}
+            <li><a href="{{ path('wiki_article', {slug: article.slug}) }}">{{ article.title }}</a></li>
+        {% else %}
+            <li>The wiki has no articles.</li>
+        {% endfor %}
+    </ul>
+{% endblock %}

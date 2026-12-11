@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ES2022",
+    "lib": ["DOM", "DOM.Iterable", "ES2022"],
+    "strict": true,
+    "noEmitOnError": true,
+    "outDir": "public",
+    "rootDir": "assets"
+  },
+  "include": ["assets/wiki-editor.ts"]
+}

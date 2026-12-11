@@ -1,0 +1,66 @@
+{% extends 'base.html.twig' %}
+{% block title %}Edit {{ title }} · Jane Austen Wiki{% endblock %}
+{% block content %}
+    <h1>Edit {{ title }}</h1>
+    {% if isPublished %}<p><a href="{{ path('wiki_article', {slug: slug}) }}">View published article</a></p>{% endif %}
+    <p>Revision {{ revision.id }} · {{ revision.published ? 'Published' : 'Draft' }}</p>
+    {% include 'errors.html.twig' %}
+    <form method="post" action="{{ path('wiki_edit', {slug: slug}) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('edit-' ~ slug) }}">
+        <input type="hidden" name="revision" value="{{ expected }}">
+        {% include 'editor.html.twig' %}
+        {% if suggestionNotice|default(null) %}<p role="status">{{ suggestionNotice }}</p>{% endif %}
+        {% if suggestions|default([]) %}
+            <fieldset class="suggestion-panel">
+                <legend>Suggested bindings</legend>
+                <input type="hidden" name="suggestion_batch" value="{{ suggestionBatch }}">
+                <p class="editor-vocab">
+                    Generated with vocabulary revision <code title="{{ suggestionRevision }}">{{ suggestionRevision|slice(0, 12) }}</code>
+                    {% if suggestionRevision != vocabulary.revision %} · A newer revision is now active{% endif %}
+                </p>
+                {% for suggestion in suggestions %}
+                    <label class="suggestion" for="suggestion-{{ loop.index0 }}">
+                        <input id="suggestion-{{ loop.index0 }}" name="selected_suggestions[]" value="{{ loop.index0 }}" type="checkbox" checked>
+                        <span>{{ suggestion.quote }} <code>{{ suggestion.binding }}</code></span>
+                    </label>
+                {% endfor %}
+                <button type="button" data-suggestions-action="apply-suggestions"
+                        data-suggestions-url="{{ path('wiki_binding_suggestions', {slug: slug}) }}"
+                        disabled>Apply selected to editor</button>
+            </fieldset>
+        {% endif %}
+        {% if suggestionImpact|default(null) %}
+            <section aria-labelledby="suggestion-impact">
+                <h2 id="suggestion-impact">Conflict preview</h2>
+                <p>Compared with published claims if this article were published.</p>
+                {% if not suggestionImpact.changed and not suggestionImpact.cleared %}
+                    <p>No change to published conflicts.</p>
+                {% else %}
+                    <ul>
+                        {% for conflict in suggestionImpact.changed %}
+                            <li>New or changed · {{ conflict.slot }} · {{ conflict.values|join(', ') }}</li>
+                        {% endfor %}
+                        {% for conflict in suggestionImpact.cleared %}
+                            <li>Cleared · {{ conflict.slot }} · {{ conflict.values|join(', ') }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </section>
+        {% endif %}
+        <div class="form-actions">
+            <button type="button" class="generate-bindings" data-suggestions-action="generate"
+                    data-suggestions-url="{{ path('wiki_binding_suggestions', {slug: slug}) }}" disabled>
+                <span class="wand-icon" aria-hidden="true">✦</span>
+                Generate bindings
+            </button>
+            <button name="action" value="preview">Preview</button>
+            <button name="action" value="draft">Save draft</button>
+            {% if is_granted('wiki.publish') %}<button class="primary" name="action" value="publish">Publish</button>{% endif %}
+        </div>
+    </form>
+    <section aria-labelledby="preview-heading">
+        <h2 id="preview-heading">Preview</h2>
+        {{ preview|raw }}
+    </section>
+    <script type="module" src="/wiki-editor.js"></script>
+{% endblock %}

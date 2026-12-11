@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+{% block title %}History for {{ title }} · Jane Austen Wiki{% endblock %}
+{% block content %}
+    <h1>History for {{ title }}</h1>
+    <p><a href="{{ path('wiki_article', {slug: slug}) }}">Back to article</a></p>
+    <h2>Revisions</h2>
+    <ol>
+        {% for revision in revisions %}
+            <li><a href="{{ path('wiki_source', {slug: slug, id: revision.id}) }}">Revision {{ revision.id }}</a>
+                · {{ revision.published ? 'Published' : 'Draft' }}
+                · {{ revision.createdAt|date('Y-m-d H:i', 'UTC') }} UTC · {{ revision.actor }}</li>
+        {% endfor %}
+    </ol>
+    {% if reviews %}
+        <h2>Editorial decisions</h2>
+        <ol>
+            {% for review in reviews %}
+                <li>
+                    <strong>{{ review.field|replace({'issued_year': 'Year issued', 'title_page_year': 'Title page year'}) }} · {{ review.decision|capitalize }}</strong>
+                    {% if review.selected %} · {{ review.selected|replace({'year-': ''}) }}{% endif %}
+                    · {{ review.createdAt|date('Y-m-d H:i', 'UTC') }} UTC · {{ review.actor }}
+                    <p>{{ review.note }}</p>
+                    <ul>{% for evidence in review.evidence %}
+                        <li><a href="{{ path('wiki_source', {slug: evidence.article, id: evidence.revision, start: evidence.start, end: evidence.end}) }}">{{ evidence.value|replace({'year-': ''}) }} · revision {{ evidence.revision }}</a></li>
+                    {% endfor %}</ul>
+                </li>
+            {% endfor %}
+        </ol>
+    {% endif %}
+{% endblock %}

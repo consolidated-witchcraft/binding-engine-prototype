@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ title }} · Jane Austen Wiki{% endblock %}
+{% block content %}
+    <article>
+        <h1>{{ title }}</h1>
+        <nav class="article-actions" aria-label="Article actions">
+            <a href="{{ path('wiki_graph', {slug: slug}) }}">Relationship graph</a>
+            <a href="{{ path('wiki_history', {slug: slug}) }}">History</a>
+            {% if is_granted('wiki.edit') %}<a href="{{ path('wiki_edit', {slug: slug}) }}">Edit article</a>{% endif %}
+        </nav>
+        {{ html|raw }}
+        {% if slots %}
+            <section aria-labelledby="edition-metadata">
+                <h2 id="edition-metadata">First edition</h2>
+                {% include 'slots.html.twig' %}
+                {% if is_granted('wiki.review') %}<a href="{{ path('wiki_review') }}">Review edition claims</a>{% endif %}
+            </section>
+        {% endif %}
+    </article>
+{% endblock %}

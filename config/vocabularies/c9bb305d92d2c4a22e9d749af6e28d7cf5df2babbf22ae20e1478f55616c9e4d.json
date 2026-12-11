@@ -1,0 +1,87 @@
+{
+  "identifier": "austen-wiki",
+  "label": "Jane Austen Wiki",
+  "version": "0.1.0",
+  "bindingTypes": [
+    {
+      "identifier": "person",
+      "label": "Person",
+      "description": "A person entity.",
+      "allowedPayloadShapes": [
+        "shorthand"
+      ],
+      "attributes": []
+    },
+    {
+      "identifier": "place",
+      "label": "Place",
+      "description": "A place entity.",
+      "allowedPayloadShapes": [
+        "shorthand"
+      ],
+      "attributes": []
+    },
+    {
+      "identifier": "edition",
+      "label": "Edition",
+      "allowedPayloadShapes": [
+        "shorthand"
+      ],
+      "attributes": [],
+      "description": "A bibliographic edition of one or more works."
+    },
+    {
+      "identifier": "work",
+      "label": "Work",
+      "allowedPayloadShapes": [
+        "shorthand"
+      ],
+      "attributes": [],
+      "description": "A literary work."
+    },
+    {
+      "identifier": "relationship",
+      "label": "Relationship",
+      "description": "A relationship between two entities.",
+      "allowedPayloadShapes": [
+        "attribute_list"
+      ],
+      "attributes": [
+        {
+          "identifier": "type",
+          "label": "Type",
+          "description": "The relationship type.",
+          "valueType": "enum",
+          "required": true,
+          "repeatable": false,
+          "role": "semantic",
+          "allowedValues": [
+            "born_in",
+            "written_by",
+            "published_in",
+            "issued_year",
+            "title_page_year"
+          ]
+        },
+        {
+          "identifier": "subject",
+          "label": "Subject",
+          "description": "The subject entity.",
+          "valueType": "identifier",
+          "required": true,
+          "repeatable": false,
+          "role": "semantic"
+        },
+        {
+          "identifier": "object",
+          "label": "Object",
+          "description": "The object entity.",
+          "valueType": "identifier",
+          "required": true,
+          "repeatable": false,
+          "role": "semantic"
+        }
+      ]
+    }
+  ]
+}

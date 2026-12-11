@@ -1,0 +1,5 @@
+framework:
+    cache:
+        pools:
+            wiki.vocabulary.cache:
+                adapter: cache.adapter.filesystem

@@ -1,0 +1,16 @@
+api_platform:
+    title: Jane Austen Wiki
+    doctrine:
+        enabled: false
+    mapping:
+        paths: ['%kernel.project_dir%/src/Api/Resource']
+    enable_docs: false
+    enable_entrypoint: false
+    graphql:
+        enabled: true
+        graphiql: false
+        max_query_depth: 10
+        max_query_complexity: 100
+        collection:
+            pagination:
+                enabled: false

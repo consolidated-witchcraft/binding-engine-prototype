@@ -1,0 +1,22 @@
+<dl class="slots">
+    {% for field, slot in slots %}
+        <div>
+            <dt>{{ slot.label }}</dt>
+            <dd>
+                {% if slot.selected %}<strong>{{ slot.selected|replace({'year-': ''}) }}</strong>
+                {% elseif slot.conflict %}<strong>Under review</strong>
+                {% else %}<span>Unrecorded</span>{% endif %}
+                {% if slot.conflict and slot.selected %}<span>Accepted after review</span>{% endif %}
+                {% if slot.evidence %}
+                    <ul class="evidence">
+                        {% for evidence in slot.evidence %}
+                            <li><a href="{{ path('wiki_source', {slug: evidence.article, id: evidence.revision, start: evidence.start, end: evidence.end}) }}">
+                                {{ evidence.value|replace({'year-': ''}) }} · {{ evidence.article == 'source-cambridge' ? 'Cambridge edition' : (evidence.article == 'source-first-edition' ? 'First-edition record' : evidence.article) }} · revision {{ evidence.revision }}
+                            </a></li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </dd>
+        </div>
+    {% endfor %}
+</dl>

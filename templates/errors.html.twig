@@ -1,0 +1,6 @@
+{% if errors %}
+    <section class="errors" aria-labelledby="errors-heading">
+        <h2 id="errors-heading">Check this submission</h2>
+        <ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+    </section>
+{% endif %}

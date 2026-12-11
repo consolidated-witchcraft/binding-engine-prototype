@@ -1,0 +1,21 @@
+parameters:
+    wiki.vocabulary.manifest_default: '%kernel.project_dir%/config/vocabulary.active.json'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+    App\:
+        resource: '../src/'
+        exclude: ['../src/Kernel.php', '../src/Api/Resource/', '../src/Wiki/Application/BindingSuggestionException.php', '../src/Wiki/Domain/', '../src/Wiki/Application/VocabularySnapshot.php', '../src/Wiki/Application/{CreateNodeInput,EditInput,ReviewInput,RevisionAnalysis,StaleWikiState}.php']
+    App\Wiki\Application\VocabularyProviderInterface: '@App\Wiki\Infrastructure\VocabularyProvider'
+    App\Wiki\Application\WikiStoreInterface: '@App\Wiki\Infrastructure\DoctrineWikiStore'
+    App\Api\GraphQL\SemanticNodeResolver:
+        tags: ['api_platform.graphql.resolver']
+    App\Wiki\Application\BindingSuggestionProviderInterface: '@App\Wiki\Infrastructure\OpenAiBindingSuggestionProvider'
+
+when@test:
+    services:
+        App\Wiki\Infrastructure\OpenAiBindingSuggestionProvider:
+            autowire: true
+            public: true

@@ -1,0 +1,39 @@
+{% macro node(node) %}
+    {% if node.slug %}
+        <a class="graph-node" href="{{ path('wiki_graph', {slug: node.slug}) }}">{{ node.title }}</a>
+    {% else %}
+        <span class="graph-node">{{ node.title }}</span>
+    {% endif %}
+{% endmacro %}
+
+{% macro edge_label(edge) %}
+    <span class="graph-edge-label">{{ edge.type }} <span aria-hidden="true">→</span></span>
+{% endmacro %}
+
+{% macro evidence(edge) %}
+    <details class="graph-evidence">
+        <summary>Evidence ({{ edge.evidence|length }}){% if edge.status %} · {{ edge.status }}{% endif %}</summary>
+        <ul>
+            {% for source in edge.evidence %}
+                <li><a href="{{ path('wiki_source', {
+                    slug: source.article, id: source.revision, start: source.start, end: source.end
+                }) }}">{{ source.title }} · revision {{ source.revision }}</a></li>
+            {% endfor %}
+        </ul>
+    </details>
+{% endmacro %}
+
+{% macro full_edges(edges) %}
+    <ul class="graph-edges graph-context">
+        {% for edge in edges %}
+            <li>
+                <div class="graph-branch">
+                    {{ _self.node(edge.subject) }}
+                    {{ _self.edge_label(edge) }}
+                    {{ _self.node(edge.object) }}
+                </div>
+                {{ _self.evidence(edge) }}
+            </li>
+        {% endfor %}
+    </ul>
+{% endmacro %}

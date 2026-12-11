@@ -1,0 +1,72 @@
+{% extends 'base.html.twig' %}
+{% import 'graph_parts.html.twig' as graph %}
+{% block title %}{{ focus.title }} relationships · Jane Austen Wiki{% endblock %}
+{% block content %}
+    <h1>{{ focus.title }} relationships</h1>
+    <nav class="article-actions" aria-label="Article actions">
+        <a href="{{ path('wiki_article', {slug: focus.slug}) }}">Read article</a>
+        <a href="{{ path('wiki_history', {slug: focus.slug}) }}">History</a>
+    </nav>
+
+    {% if incoming or outgoing %}
+        <div class="relationship-graph">
+            <section aria-labelledby="incoming-heading">
+                <h2 id="incoming-heading">Incoming</h2>
+                {% if incoming %}
+                    <ul class="graph-edges">
+                        {% for edge in incoming %}
+                            <li>
+                                <div class="graph-branch">
+                                    {{ graph.node(edge.subject) }}
+                                    {{ graph.edge_label(edge) }}
+                                </div>
+                                <span class="visually-hidden">{{ focus.title }}</span>
+                                {{ graph.evidence(edge) }}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>No incoming relationships.</p>
+                {% endif %}
+            </section>
+
+            <p class="graph-focus"><span class="visually-hidden">Current article: </span>{{ focus.title }}</p>
+
+            <section aria-labelledby="outgoing-heading">
+                <h2 id="outgoing-heading">Outgoing</h2>
+                {% if outgoing %}
+                    <ul class="graph-edges">
+                        {% for edge in outgoing %}
+                            <li>
+                                <div class="graph-branch">
+                                    <span class="visually-hidden">{{ focus.title }}</span>
+                                    {{ graph.edge_label(edge) }}
+                                    {{ graph.node(edge.object) }}
+                                </div>
+                                {{ graph.evidence(edge) }}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>No outgoing relationships.</p>
+                {% endif %}
+            </section>
+        </div>
+    {% else %}
+        <p>This article has no direct relationships.</p>
+    {% endif %}
+
+    {% if edition %}
+        <section aria-labelledby="edition-graph-heading">
+            <h2 id="edition-graph-heading">Shared edition</h2>
+            {{ graph.full_edges(edition) }}
+        </section>
+    {% endif %}
+
+    {% if authored %}
+        <section aria-labelledby="authored-graph-heading">
+            <h2 id="authored-graph-heading">Claims made on this page</h2>
+            {{ graph.full_edges(authored) }}
+        </section>
+    {% endif %}
+{% endblock %}

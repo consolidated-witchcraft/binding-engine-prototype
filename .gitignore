@@ -50,3 +50,13 @@
 
 # Embedded web-server pid file
 /.web-server-pid
+
+# Local configuration and generated assets
+/.env
+/.phpunit.cache/
+/public/wiki.css
+/node_modules/
+/public/wiki-editor.js
+
+# Generated Symfony configuration reference
+/config/reference.php

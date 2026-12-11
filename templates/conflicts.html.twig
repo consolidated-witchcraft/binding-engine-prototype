@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+{% block title %}Conflicts · Jane Austen Wiki{% endblock %}
+{% block content %}
+    <h1>Conflicts</h1>
+    {% if items %}
+        <p>{{ items|length }} current {{ items|length == 1 ? 'conflict' : 'conflicts' }} in published claims.</p>
+        {% for item in items %}
+            <section class="conflict-card" aria-labelledby="conflict-{{ item.id }}">
+                <h2 id="conflict-{{ item.id }}">
+                    {% if item.node.slug %}<a href="{{ path('wiki_article', {slug: item.node.slug}) }}">{{ item.node.title }}</a>
+                    {% else %}{{ item.node.title }}{% endif %}
+                    · {{ item.label }}
+                </h2>
+                <p><strong>{{ item.status }}</strong></p>
+                <ul class="conflict-candidates">
+                    {% for candidate in item.candidates %}
+                        <li>
+                            <h3>
+                                {% if candidate.node.slug %}<a href="{{ path('wiki_article', {slug: candidate.node.slug}) }}">{{ candidate.node.title }}</a>
+                                {% else %}{{ candidate.node.title }}{% endif %}
+                                {% if candidate.selected %}<span class="conflict-selection">Accepted candidate</span>{% endif %}
+                            </h3>
+                            <ul>
+                                {% for source in candidate.evidence %}
+                                    <li><a href="{{ path('wiki_source', {
+                                        slug: source.article, id: source.revision, start: source.start, end: source.end
+                                    }) }}">{{ source.title }} · revision {{ source.revision }}</a></li>
+                                {% endfor %}
+                            </ul>
+                        </li>
+                    {% endfor %}
+                </ul>
+                {% if item.editable and is_granted('wiki.review') %}
+                    <a href="{{ path('wiki_review') }}">Review edition claims</a>
+                {% endif %}
+            </section>
+        {% endfor %}
+    {% else %}
+        <p>No current conflicts in published claims.</p>
+    {% endif %}
+    {% if hasEdition %}
+        <p><a href="{{ path('wiki_history', {slug: 'murray-first-edition'}) }}">See past decisions in the edition history</a></p>
+    {% endif %}
+{% endblock %}

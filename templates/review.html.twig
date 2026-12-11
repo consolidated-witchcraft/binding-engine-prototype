@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+{% block title %}Edition review · Jane Austen Wiki{% endblock %}
+{% block content %}
+    <h1>Edition review</h1>
+    <p><a href="{{ path('wiki_article', {slug: slug}) }}">View the first edition</a> · <a href="{{ path('wiki_history', {slug: slug}) }}">Review history</a></p>
+    {% include 'errors.html.twig' %}
+    {% include 'slots.html.twig' %}
+    {% for field, slot in slots %}
+        {% if slot.conflict %}
+            <form method="post" class="review-form">
+                <fieldset>
+                    <legend>{{ slot.label }}</legend>
+                    <input type="hidden" name="_token" value="{{ csrf_token('review-edition') }}">
+                    <input type="hidden" name="field" value="{{ field }}">
+                    <input type="hidden" name="fingerprint" value="{{ slot.fingerprint }}">
+                    <label for="candidate-{{ field }}">Candidate</label>
+                    <select name="selected" id="candidate-{{ field }}">
+                        {% for value in slot.values %}
+                            <option value="{{ value }}" {{ value == slot.selected ? 'selected' }}>{{ value|replace({'year-': ''}) }}</option>
+                        {% endfor %}
+                    </select>
+                    <label for="note-{{ field }}">Reason for the decision</label>
+                    <textarea name="note" id="note-{{ field }}" rows="3" maxlength="1000" required></textarea>
+                    <div class="form-actions">
+                        <button class="primary" name="decision" value="accept">Accept candidate</button>
+                        <button name="decision" value="defer">Defer</button>
+                    </div>
+                </fieldset>
+            </form>
+        {% endif %}
+    {% endfor %}
+{% endblock %}

@@ -1,0 +1,22 @@
+security:
+    password_hashers:
+        Symfony\Component\Security\Core\User\InMemoryUser: auto
+    providers:
+        wiki_editors:
+            memory:
+                users:
+                    editor:
+                        password: '%env(WIKI_EDITOR_HASH)%'
+                        roles: [ROLE_WIKI_EDITOR]
+    firewalls:
+        main:
+            lazy: true
+            provider: wiki_editors
+            form_login:
+                login_path: wiki_login
+                check_path: wiki_login
+                enable_csrf: true
+            logout:
+                path: wiki_logout
+                target: wiki_home
+                enable_csrf: true
